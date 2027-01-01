@@ -1,0 +1,136 @@
+{
+ "id": "local.prefstest",
+ "name": "Prefs Test",
+ "version": "1.0",
+ "author": "liquid-me",
+ "description": "Test only: shows which kinds of settings jinsb can draw. Does nothing on the device.",
+ "section": "Test",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Test only: which of the entries below shows a field you can type a number into? Report the titles you see."
+  },
+  {
+   "key": "ref",
+   "title": "Reference slider (known to work)",
+   "kind": "slider",
+   "default": 0,
+   "min": -10,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "key": "t_number",
+   "title": "kind = number",
+   "kind": "number",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_text",
+   "title": "kind = text",
+   "kind": "text",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_stepper",
+   "title": "kind = stepper",
+   "kind": "stepper",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_input",
+   "title": "kind = input",
+   "kind": "input",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_textfield",
+   "title": "kind = textfield",
+   "kind": "textfield",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_field",
+   "title": "kind = field",
+   "kind": "field",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_string",
+   "title": "kind = string",
+   "kind": "string",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_int",
+   "title": "kind = int",
+   "kind": "int",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_integer",
+   "title": "kind = integer",
+   "kind": "integer",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_float",
+   "title": "kind = float",
+   "kind": "float",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_numeric",
+   "title": "kind = numeric",
+   "kind": "numeric",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "key": "t_entry",
+   "title": "kind = entry",
+   "kind": "entry",
+   "default": 0,
+   "min": -200,
+   "max": 200,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "End of list (if you can read this, unknown kinds do not stop the page)."
+  }
+ ],
+ "script": "// Test only: no hooks, nothing is changed.\nonPrefs(() => {\n  try { log(\"Prefs Test:\", pref(\"t_number\"), pref(\"t_text\"), pref(\"t_stepper\"), pref(\"t_input\"), pref(\"t_textfield\"), pref(\"t_field\"), pref(\"t_string\"), pref(\"t_int\"), pref(\"t_integer\"), pref(\"t_float\"), pref(\"t_numeric\"), pref(\"t_entry\")); } catch (e) {}\n});\n"
+}

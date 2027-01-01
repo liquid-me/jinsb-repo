@@ -11,6 +11,16 @@
    "section": "Lock Screen",
    "file": "packages/local.timemover.plus-1.3.json",
    "sha256": "f08cb2fce55b110ae2c6c2f176941f26211024e943ccb610f0e895108e4a51a4"
+  },
+  {
+   "id": "local.prefstest",
+   "name": "Prefs Test",
+   "version": "1.0",
+   "author": "liquid-me",
+   "description": "Test only: shows which kinds of settings jinsb can draw. Does nothing on the device.",
+   "section": "Test",
+   "file": "packages/local.prefstest-1.0.json",
+   "sha256": "67266c2a17a72ee5b9dbeb2958c31fd168bb56b0387c98e7fd7d507edf1c49bf"
   }
  ]
 }
