@@ -55,12 +55,12 @@
   {
    "id": "local.tmprobe",
    "name": "TM Probe",
-   "version": "1.0",
+   "version": "2.0",
    "author": "liquid-me",
-   "description": "Test only: shows on the Lock Screen what a tweak can reach (calendar, jinsb files, network). Remove after the test.",
+   "description": "Test only: shows on the Lock Screen whether a tweak can learn the device's position (three ways). The position itself is not shown or sent. Remove after the test.",
    "section": "Test",
-   "file": "packages/local.tmprobe-1.0.json",
-   "sha256": "e21cd4926bde5c3a622a0beed644013a32a200ea6b6861c0dd6a0004ada64d96"
+   "file": "packages/local.tmprobe-2.0.json",
+   "sha256": "c7fa69d87071c4e209b2a6361a4fe53b9f7abcea65e34b95ff3b29556b6b3061"
   }
  ]
 }
