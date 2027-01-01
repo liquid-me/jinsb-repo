@@ -65,22 +65,22 @@
   {
    "id": "local.fiveicondock",
    "name": "FiveIconDock",
-   "version": "1.0",
+   "version": "1.1",
    "author": "liquid-me",
-   "description": "Five icons in the Dock. / Fünf Icons im Dock.",
+   "description": "Five icons in the Dock, and their size. / Fünf Icons im Dock, dazu ihre Größe.",
    "section": "Home Screen",
-   "file": "packages/local.fiveicondock-1.0.json",
-   "sha256": "c2282195490718e64d4fe6017e7dee6115911a0bf21d07eea5328a80ddfa24d0"
+   "file": "packages/local.fiveicondock-1.1.json",
+   "sha256": "91eb468cb6061a1bc2a981c6a01fe825f58b9920b9e497f50585113389bd3db7"
   },
   {
    "id": "local.fivecolumns",
    "name": "FiveColumns",
-   "version": "1.0",
+   "version": "1.1",
    "author": "liquid-me",
-   "description": "Five icons side by side on the Home Screen pages. / Fünf Icons nebeneinander auf den Seiten des Startbildschirms.",
+   "description": "Five icons side by side on the Home Screen pages, with rows, icon size, labels and spacing. / Fünf Icons nebeneinander auf den Seiten des Startbildschirms, dazu Zeilen, Icon-Größe, Beschriftungen und Abstände.",
    "section": "Home Screen",
-   "file": "packages/local.fivecolumns-1.0.json",
-   "sha256": "f5e9dbc4dcb8db19d7ac39b12afacae6e37574f07d3a9383ad46486e7ac8fd26"
+   "file": "packages/local.fivecolumns-1.1.json",
+   "sha256": "ba3ac3a70c905747bb7a8eceecec9ddeb0e480f6a7e4114b52cb78957b3215ea"
   }
  ]
 }

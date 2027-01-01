@@ -1,0 +1,98 @@
+{
+ "id": "local.fivecolumns",
+ "name": "FiveColumns",
+ "version": "1.1",
+ "author": "liquid-me",
+ "section": "Home Screen",
+ "description": "Five icons side by side on the Home Screen pages, with rows, icon size, labels and spacing. / Fünf Icons nebeneinander auf den Seiten des Startbildschirms, dazu Zeilen, Icon-Größe, Beschriftungen und Abstände.",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Fünf Icons nebeneinander auf allen Seiten. Die Einstellungen gelten für die Seiten im Hochformat; das Dock bleibt unberührt."
+  },
+  {
+   "key": "rows",
+   "title": "Zeilen",
+   "kind": "choice",
+   "default": "iOS",
+   "options": [
+    "iOS",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8"
+   ]
+  },
+  {
+   "key": "iconScale",
+   "title": "Icon-Größe (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 120,
+   "step": 5
+  },
+  {
+   "key": "hideLabels",
+   "title": "Beschriftungen ausblenden",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideWidgetNames",
+   "title": "Widget-Namen ausblenden",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "„Beschriftungen ausblenden“ blendet alle Namen aus, auch die unter Widgets. „Widget-Namen ausblenden“ lässt die Namen der Apps stehen. Ordner-Bilder folgen der Icon-Größe."
+  },
+  {
+   "key": "gapX",
+   "title": "Abstand waagerecht (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "key": "gapY",
+   "title": "Abstand senkrecht (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "100 % ist der Abstand, den iOS für das gewählte Raster nimmt. Kleinere Werte rücken die Icons zusammen: waagerecht zur Mitte, senkrecht nach oben."
+  },
+  {
+   "key": "fitWidgets",
+   "title": "Widgets ans Raster anpassen",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "Aus: Widgets behalten die Größe von iOS und können bei engem Raster Icons überdecken. An: jedes Widget wird so weit verkleinert, dass es genau in seine Zellen passt."
+  },
+  {
+   "kind": "note",
+   "title": "Nach einem Neustart des Startbildschirms (Respring) gilt zuerst das Raster von iOS: was nicht mehr auf eine Seite passt, legt iOS auf andere Seiten und lässt es dort. Je größer das Raster, desto mehr wandert. Eine neue Seite bekommt das Raster nach höchstens 20 Sekunden."
+  },
+  {
+   "kind": "note",
+   "title": "Beim Ausschalten kehren die Werte von iOS zurück; das Raster nur, wenn jede Seite hineinpasst, sonst bleibt es bis zum nächsten Respring. Der Tweak verschiebt nie selbst ein Icon auf eine andere Seite."
+  },
+  {
+   "kind": "note",
+   "title": "English: Five icons side by side on every page (portrait). Rows 4 to 8, icon size, hidden labels, hidden widget names, and spacing as a share of iOS's own spacing. \"Fit widgets\" shrinks each widget so that it fits its cells. After a respring iOS first uses its own grid: what no longer fits on a page is moved to other pages and stays there."
+  }
+ ],
+ "script": "// FiveColumns 1.1 - five icons side by side on the pages of the Home Screen, with a few settings:\n// rows, icon size, labels, widget names, spacing, and widgets fitted to the grid.\n// Everything is set through iOS's own layout values of the pages (there are two layouts: pages with and without\n// widgets) and through each page's list. iOS's untouched values come from a fresh layout provider of the same kind,\n// so \"back to iOS\" is always right, also when the script is loaded a second time.\n// What runs afterwards: a light check every 20 seconds for a new page (two questions while nothing has changed).\n// Only with \"fit widgets\" there is one hook: it gives a widget its factor at the moment iOS sets an icon's scale\n// (that happens when a page is laid out, not while scrolling). Only with \"hide widget names\" one constant answer.\n// Switching the tweak off restores iOS's values; the grid returns when every page fits into it, otherwise it stays\n// until the next respring. The tweak never moves an icon to another page. Portrait only.\nconst WANT = 5, PLACES = [\"SBIconLocationRoot\", \"SBIconLocationRootWithWidgets\"];\nlet on = true, tries = 0, said = \"\", known = -1, manager = null, stock = null, planned = false;\nlet geo = null, factors = {}, fitHooked = false, namesOff = null, namesHidden = false;\nconst can = (o, s) => { try { return !!o && !!o.respondsToSelector_(s); } catch (e) { return false; } };\nconst say = t => { if (t !== said) { said = t; log(\"FiveColumns: \" + t); } };\nconst near = (a, b) => Math.abs(a - b) < 0.01;\nconst r1 = v => Math.round(v * 10) / 10;\n// An icon's size at a share of iOS's size, on whole pixels: [width, height, pixels per point, corner radius]\nfunction sized(info, k) { const dots = info[2] > 0 ? info[2] : 1, on = v => Math.round(v * k * dots) / dots; return near(k, 1) ? info : [on(info[0]), on(info[1]), info[2], info[3] * k]; }\nfunction number(key, low, high, normal) { const raw = pref(key), v = raw === null || raw === undefined || raw === \"\" ? NaN : Number(raw); return isFinite(v) ? Math.min(high, Math.max(low, v)) : normal; }\n\nfunction parts() {\n  if (!manager) {\n    const K = cls(\"SBIconController\");\n    const ctrl = can(K, \"sharedInstance\") ? K.sharedInstance() : null;\n    manager = can(ctrl, \"iconManager\") ? ctrl.iconManager() : null;\n  }\n  const m = manager;\n  const provider = can(m, \"listLayoutProvider\") ? m.listLayoutProvider() : null;\n  const folder = can(m, \"rootFolder\") ? m.rootFolder() : null;\n  if (!can(provider, \"layoutForIconLocation:\") || !can(folder, \"lists\")) return null;\n  const configs = [], places = [];\n  for (const place of PLACES) {\n    const config = configOf(provider, place);\n    if (config) { configs.push(config); places.push(place); }\n  }\n  if (!configs.length) return null;\n  const rfc = can(m, \"rootFolderController\") ? m.rootFolderController() : null;\n  return { provider, configs, places, folder, rfc };\n}\n// A layout's values, when they know everything that is used here\nfunction configOf(provider, place) {\n  const layout = provider.layoutForIconLocation_(place);\n  const c = can(layout, \"layoutConfiguration\") ? layout.layoutConfiguration() : null;\n  for (const s of [\"numberOfPortraitColumns\", \"setNumberOfPortraitColumns:\", \"numberOfPortraitRows\", \"setNumberOfPortraitRows:\", \"showsLabels\", \"setShowsLabels:\",\n    \"iconImageInfo\", \"setIconImageInfo:\", \"portraitLayoutInsets\", \"setPortraitLayoutInsets:\"]) if (!can(c, s)) return null;\n  return c;\n}\n\n// iOS's own values for the two layouts. Nobody has changed a fresh provider, so these are right whatever the pages show now.\nfunction readStock(p) {\n  let fresh = null;\n  try {\n    const K = cls(\"SBHDefaultIconListLayoutProvider\");\n    if (K && can(p.provider, \"screenType\") && can(p.provider, \"layoutOptions\")) {\n      const made = K.alloc();\n      if (can(made, \"initWithScreenType:layoutOptions:\")) fresh = made.initWithScreenType_layoutOptions_(p.provider.screenType(), p.provider.layoutOptions());\n    }\n  } catch (e) { fresh = null; }\n  const out = [];\n  for (let i = 0; i < p.places.length; i++) {\n    let c = null;\n    try { c = can(fresh, \"layoutForIconLocation:\") ? configOf(fresh, p.places[i]) : null; } catch (e) { c = null; }\n    const own = !!c;\n    if (!c) c = p.configs[i];                                       // (without a fresh provider: what the pages say now)\n    const columns = c.numberOfPortraitColumns(), info = c.iconImageInfo(), insets = c.portraitLayoutInsets();\n    const extra = can(c, \"portraitAdditionalWidgetLayoutInsets\") ? c.portraitAdditionalWidgetLayoutInsets() : null;\n    let minis = null;\n    try {\n      const f = can(c, \"folderIconVisualConfiguration\") ? c.folderIconVisualConfiguration() : null;\n      if (can(f, \"gridCellSize\") && can(f, \"gridCellSpacing\")) { const a = f.gridCellSize(), b = f.gridCellSpacing(); minis = [a[0], a[1], b[0], b[1]]; }\n    } catch (e) {}\n    out.push({ own, columns: own || columns < WANT ? columns : 4, rows: c.numberOfPortraitRows(), labels: !!c.showsLabels(), info, insets, extra, minis });\n  }\n  if (!out[0].own) say(\"iOS's own values could not be read separately; the values of the pages at the start are used instead\");\n  return out;\n}\n\n// The pages: lists of more than one row that know the methods used here\nconst usable = l => can(l, \"gridSize\") && can(l, \"changeGridSize:options:\") && can(l, \"numberOfUsedGridCells\") && can(l, \"addIcon:\");\n// Whether a page's icons have room in a smaller grid. Widgets keep their cells, so such a page must not reach further.\nfunction fits(page, columns, rows) {\n  if (page.numberOfUsedGridCells() > columns * rows) return false;\n  if (can(page, \"hasNonDefaultSizeClassIcons\") && page.hasNonDefaultSizeClassIcons())\n    return can(page, \"numberOfUsedColumns\") && page.numberOfUsedColumns() <= columns && can(page, \"numberOfUsedRows\") && page.numberOfUsedRows() <= rows;\n  return true;\n}\nfunction setColumns(config, want) {\n  const was = config.numberOfPortraitColumns();\n  if (was === want) return;\n  // Turned on its side a page keeps its grid or swaps columns and rows; where there is no such grid both are 0.\n  const lc = can(config, \"numberOfLandscapeColumns\") ? config.numberOfLandscapeColumns() : 0, lr = can(config, \"numberOfLandscapeRows\") ? config.numberOfLandscapeRows() : 0;\n  config.setNumberOfPortraitColumns_(want);\n  if (lc > 0 && lr > 0) {\n    if (lc === was && can(config, \"setNumberOfLandscapeColumns:\")) config.setNumberOfLandscapeColumns_(want);\n    else if (lr === was && can(config, \"setNumberOfLandscapeRows:\")) config.setNumberOfLandscapeRows_(want);\n  }\n}\n\n// The small icons in a folder's picture follow the icon size. iOS draws them from a layout of their own.\nfunction folderMinis(k) {\n  const f = stock[0].minis;\n  if (!f) return;\n  const cache = can(manager, \"folderIconImageCache\") ? manager.folderIconImageCache() : null;\n  const layout = can(cache, \"listLayout\") ? cache.listLayout() : null;\n  const config = can(layout, \"layoutConfiguration\") ? layout.layoutConfiguration() : null;\n  const now = can(config, \"folderIconVisualConfiguration\") ? config.folderIconVisualConfiguration() : null;\n  if (!can(now, \"gridCellSize\") || !can(now, \"setGridCellSize:\") || !can(now, \"setGridCellSpacing:\") || !can(now, \"copy\")) return;\n  if (!can(config, \"setFolderIconVisualConfiguration:\") || !can(cache, \"rebuildAllCachedFolderImages\")) return;\n  if (near(now.gridCellSize()[0], f[0] * k)) return;\n  const made = now.copy();\n  made.setGridCellSize_([f[0] * k, f[1] * k]);\n  made.setGridCellSpacing_([f[2] * k, f[3] * k]);\n  config.setFolderIconVisualConfiguration_(made);\n  cache.rebuildAllCachedFolderImages();\n}\n\n// A widget's factor: how much of its own size has room in its cells. Never larger than iOS draws it.\nfunction factor(name) {\n  if (name in factors) return factors[name];\n  let k = 1;\n  try {\n    const cells = geo.sizes.gridSizeForGridSizeClass_(name), size = geo.config.iconImageInfoForGridSizeClass_(name);\n    if (cells && cells[0] > 0 && cells[1] > 0 && size && size[0] > 0 && size[1] > 0)\n      k = Math.min(1, ((cells[0] - 1) * geo.px + geo.iw) / size[0], ((cells[1] - 1) * geo.py + geo.ih) / size[1]);\n  } catch (e) { k = 1; }\n  if (!(k > 0.2)) k = 1;\n  return factors[name] = k;\n}\nfunction fitWidget(self, orig, value) {\n  if (!geo) return orig();\n  let k = 1;\n  try {\n    const icon = self.icon();\n    if (icon && icon.isWidgetIcon() && String(self.location()).indexOf(\"SBIconLocationRoot\") === 0) k = factor(String(icon.gridSizeClass()));\n  } catch (e) { k = 1; }\n  if (!(k < value)) return orig();                                  // (iOS's own value is already small enough)\n  try { if (!self.isIconContentScalingEnabled()) self.setIconContentScalingEnabled_(true); } catch (e) {}\n  return orig(k);\n}\n\nfunction apply() {\n  planned = false;\n  const p = parts();\n  if (!p) { if (++tries <= 6) after(2, apply); else say(\"the Home Screen pages were not found, nothing was changed\"); return; }\n  if (!stock) stock = readStock(p);\n  const all = p.folder.lists() || [];\n  known = all.length;\n  const pages = [], grids = [];\n  for (const l of all) { if (!usable(l)) continue; const g = l.gridSize(); if (g && g.length === 2 && g[1] > 1) { pages.push(l); grids.push(g); } }\n  const views = can(p.rfc, \"iconListViews\") ? (p.rfc.iconListViews() || []) : [];\n  const first = views.length && can(views[0], \"layoutIconsNow\") && can(views[0], \"layoutMetrics\") ? views[0] : null;\n  const s0 = stock[0], notes = [];\n\n  // What is wanted\n  const rowsAsked = on ? Number(pref(\"rows\")) : NaN;\n  let columns = on ? WANT : s0.columns, rows = rowsAsked >= 4 && rowsAsked <= 8 ? rowsAsked : s0.rows;\n  const labels = on && pref(\"hideLabels\") ? false : s0.labels;\n  const hideNames = on && !!pref(\"hideWidgetNames\"), fit = on && !!pref(\"fitWidgets\");\n  const gapX = on ? number(\"gapX\", 0, 100, 100) / 100 : 1, gapY = on ? number(\"gapY\", 0, 100, 100) / 100 : 1;\n  let scale = on ? number(\"iconScale\", 50, 120, 100) / 100 : 1;\n\n  // A smaller grid only when every page fits into it; otherwise as much of the wish as fits\n  const room = (c, r) => { for (let i = 0; i < pages.length; i++) if ((grids[i][0] > c || grids[i][1] > r) && !fits(pages[i], c, r)) return false; return true; };\n  if (!room(columns, rows)) {\n    const nowC = p.configs[0].numberOfPortraitColumns(), nowR = p.configs[0].numberOfPortraitRows();\n    const tries2 = [[columns, Math.max(rows, nowR)], [Math.max(columns, nowC), rows], [Math.max(columns, nowC), Math.max(rows, nowR)]];\n    let kept = [nowC, nowR];\n    for (const t of tries2) if (room(t[0], t[1])) { kept = t; break; }\n    columns = kept[0]; rows = kept[1];\n    notes.push(\"a page has more icons than fit into the smaller grid: it stays at \" + columns + \" x \" + rows + \" until the next respring\");\n  }\n  // Icons no larger than the page has room for\n  const bounds = first && can(first, \"bounds\") ? first.bounds() : null;\n  if (bounds && bounds[2] > 0 && bounds[3] > 0) {\n    const most = Math.min(bounds[2] / columns / s0.info[0], (bounds[3] - s0.insets[0] - s0.insets[2]) / rows / s0.info[1]);\n    if (scale > most) { scale = Math.floor(most * 100) / 100; notes.push(\"icon size limited to \" + Math.round(scale * 100) + \" % so that the grid fits\"); }\n  }\n\n  // The layouts: iOS's own spacing first\n  let rebuild = false;\n  for (let i = 0; i < p.configs.length; i++) {\n    const c = p.configs[i], st = stock[i], info = sized(st.info, scale);\n    if (!!c.showsLabels() !== labels || !near(c.iconImageInfo()[0], info[0])) rebuild = true;\n    setColumns(c, columns);\n    if (c.numberOfPortraitRows() !== rows) c.setNumberOfPortraitRows_(rows);\n    c.setShowsLabels_(labels);\n    c.setIconImageInfo_(info);\n    c.setPortraitLayoutInsets_(st.insets);\n    if (st.extra && can(c, \"setPortraitAdditionalWidgetLayoutInsets:\")) c.setPortraitAdditionalWidgetLayoutInsets_(st.extra);\n  }\n  // The pages' lists\n  for (let i = 0; i < pages.length; i++) {\n    if (grids[i][0] === columns && grids[i][1] === rows) continue;\n    const lost = pages[i].changeGridSize_options_([columns, rows], 0);\n    if (lost && lost.length) {                                      // (the check above rules it out; if it happens, nothing may be lost)\n      pages[i].changeGridSize_options_(grids[i], 0);\n      for (const icon of lost) pages[i].addIcon_(icon);\n      notes.push(\"a page had no room for \" + lost.length + \" icon(s): they were put back, that page keeps its grid\");\n    }\n  }\n  // Widget names\n  if (hideNames !== namesHidden) {\n    if (!namesOff) namesOff = always(\"SBWidgetIcon\", \"displayNameForLocation:\", 0);\n    else namesOff(hideNames);\n    namesHidden = hideNames; rebuild = true;\n  }\n  if (rebuild) {\n    try { folderMinis(scale); } catch (e) {}\n    for (const v of views) if (can(v, \"removeAllIconViews\")) v.removeAllIconViews();\n  }\n  for (const v of views) if (can(v, \"setAutomaticallyAdjustsLayoutMetricsToFit:\")) v.setAutomaticallyAdjustsLayoutMetricsToFit_(true);\n\n  // Spacing: measure what iOS makes of it, then take the wanted share of the gaps\n  const shown = sized(s0.info, scale), iw = shown[0], ih = shown[1];\n  let px = 0, py = 0;\n  if (first) {\n    first.layoutIconsNow();\n    try {\n      const m = first.layoutMetrics(), size = m.iconSize(), gap = m.iconSpacing(), inset = m.iconInsets();\n      px = size[0] + gap[0]; py = size[1] + gap[1];                 // (from one icon to the next; iOS's size here is the one it reckons with)\n      if ((gapX < 1 || gapY < 1) && bounds && px > 0 && py > 0) {\n        const gx = Math.min(Math.max(0, px - iw) * gapX, (bounds[2] - columns * iw) / Math.max(1, columns - 1));\n        const gy = Math.max(0, py - ih) * gapY;\n        const side = Math.max(0, (bounds[2] - columns * iw - (columns - 1) * gx) / 2);\n        const bottom = Math.max(inset[2], bounds[3] - inset[0] - rows * ih - (rows - 1) * gy);\n        for (const c of p.configs) {\n          c.setPortraitLayoutInsets_([inset[0], side, bottom, side]);\n          if (can(c, \"setPortraitAdditionalWidgetLayoutInsets:\")) c.setPortraitAdditionalWidgetLayoutInsets_([0, 0, 0, 0]);\n        }\n        for (const v of views) if (can(v, \"setAutomaticallyAdjustsLayoutMetricsToFit:\")) v.setAutomaticallyAdjustsLayoutMetricsToFit_(false);\n        px = iw + gx; py = ih + gy;\n      }\n    } catch (e) { px = 0; py = 0; }\n  }\n  // Widgets fitted to their cells (the hook reads this while the pages are laid out)\n  factors = {}; geo = null;\n  if (fit && px > 0 && py > 0 && can(p.configs[0], \"iconGridSizeClassSizes\") && can(p.configs[0], \"iconImageInfoForGridSizeClass:\")) {\n    const sizes = p.configs[0].iconGridSizeClassSizes();\n    if (can(sizes, \"gridSizeForGridSizeClass:\")) {\n      geo = { px, py, iw, ih, sizes, config: p.configs[0] };\n      if (!fitHooked) { fitHooked = true; hook(\"SBIconView\", \"setIconContentScale:\", fitWidget); }\n    }\n  }\n  for (const v of views) if (can(v, \"layoutIconsNow\")) v.layoutIconsNow();\n\n  let text = columns + \" columns, \" + rows + \" rows\";\n  if (!near(scale, 1)) text += \", icons \" + Math.round(scale * 100) + \" %\";\n  if (labels !== s0.labels) text += \", labels hidden\";\n  if (hideNames) text += \", widget names hidden\";\n  if (px > 0) text += \", gaps \" + r1(px - iw) + \"/\" + r1(py - ih) + \" pt\";\n  if (geo) text += \", widgets fitted\";\n  say(text + \" (\" + pages.length + \" page(s))\" + (notes.length ? \"; \" + notes.join(\"; \") : \"\"));\n  if (!first && on && ++tries <= 6) after(2, apply);               // (the pages are not on screen yet: spacing and widgets need them)\n}\n// Several changes in a row (a slider being moved) become one pass\nfunction plan() { if (!planned) { planned = true; after(0.4, apply); } }\n\napply();\nonPrefs(plan);\nonSwitch(state => { on = state; tries = 0; apply(); });\n// A page that was added since (two questions; everything else only when the number of pages has changed)\nevery(20, () => {\n  if (!on || !manager) return;\n  const folder = can(manager, \"rootFolder\") ? manager.rootFolder() : null;\n  const all = can(folder, \"lists\") ? folder.lists() : null;\n  if (all && all.length !== known) apply();\n});\n"
+}

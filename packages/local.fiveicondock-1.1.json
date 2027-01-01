@@ -1,0 +1,40 @@
+{
+ "id": "local.fiveicondock",
+ "name": "FiveIconDock",
+ "version": "1.1",
+ "author": "liquid-me",
+ "section": "Home Screen",
+ "description": "Five icons in the Dock, and their size. / Fünf Icons im Dock, dazu ihre Größe.",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Das Dock nimmt fünf Icons: das fünfte einfach hineinziehen. Kein Zeitgeber."
+  },
+  {
+   "key": "iconScale",
+   "title": "Icon-Größe im Dock (%)",
+   "kind": "slider",
+   "default": 100,
+   "min": 50,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "Fünf Icons in voller Größe liegen dicht an dicht; mit 85 bis 90 % bekommen sie Luft. Mehr als 100 % geht nicht, weil fünf dann nicht mehr ins Dock passen."
+  },
+  {
+   "kind": "note",
+   "title": "Nach einem Neustart des Startbildschirms (Respring) legt iOS das fünfte Icon auf eine Seite, bis der Tweak wieder läuft. Dann wieder ins Dock ziehen."
+  },
+  {
+   "kind": "note",
+   "title": "Beim Ausschalten geht das Dock auf vier Icons in voller Größe zurück, wenn höchstens vier darin liegen; sonst bleibt die Anzahl bis zum nächsten Respring."
+  },
+  {
+   "kind": "note",
+   "title": "English: The Dock takes five icons: drag the fifth one in. The slider sets the size of the Dock's icons. After a respring iOS moves the fifth icon to a page until the tweak runs again; drag it back then. Switching off returns to four full-size icons when the Dock holds four or fewer."
+  }
+ ],
+ "script": "// FiveIconDock 1.1 - five icons in the Dock, and the size of the Dock's icons.\n// Two places hold the Dock's size, and both must say the same:\n//   the layout of the Dock    where the icons are drawn, and how large\n//   the Dock's list           how many icons it takes\n// Measured on iOS 27.2: with the layout alone the Dock shows room for five but still refuses the fifth icon.\n// iOS's untouched values come from a fresh layout provider of the same kind, so \"back to iOS\" is always right.\n// Nothing runs after the start: no timer, no hook. Switching the tweak off gives the Dock its own size back when its\n// icons fit; otherwise it stays as it is until the next respring. The tweak never moves an icon by itself.\nconst WANT = 5, PLACE = \"SBIconLocationDock\";\nlet on = true, stock = null, tries = 0, said = \"\", planned = false;\nconst can = (o, s) => { try { return !!o && !!o.respondsToSelector_(s); } catch (e) { return false; } };\nconst say = t => { if (t !== said) { said = t; log(\"FiveIconDock: \" + t); } };\nconst near = (a, b) => Math.abs(a - b) < 0.01;\nfunction number(key, low, high, normal) { const raw = pref(key), v = raw === null || raw === undefined || raw === \"\" ? NaN : Number(raw); return isFinite(v) ? Math.min(high, Math.max(low, v)) : normal; }\n\nfunction configOf(provider) {\n  const layout = can(provider, \"layoutForIconLocation:\") ? provider.layoutForIconLocation_(PLACE) : null;\n  const config = can(layout, \"layoutConfiguration\") ? layout.layoutConfiguration() : null;\n  return can(config, \"numberOfPortraitColumns\") && can(config, \"setNumberOfPortraitColumns:\") ? config : null;\n}\n// The things that are needed, or null while SpringBoard has not set them up\nfunction parts() {\n  const K = cls(\"SBIconController\");\n  const ctrl = can(K, \"sharedInstance\") ? K.sharedInstance() : null;\n  const m = can(ctrl, \"iconManager\") ? ctrl.iconManager() : null;\n  const provider = can(m, \"listLayoutProvider\") ? m.listLayoutProvider() : null;\n  const config = configOf(provider);\n  const folder = can(m, \"rootFolder\") ? m.rootFolder() : null;\n  const dock = can(folder, \"dock\") ? folder.dock() : null;\n  if (!config) return null;\n  if (!can(dock, \"gridSize\") || !can(dock, \"changeGridSize:options:\") || !can(dock, \"numberOfIcons\") || !can(dock, \"addIcon:\")) return null;\n  const rfc = can(m, \"rootFolderController\") ? m.rootFolderController() : null;\n  const root = can(rfc, \"rootFolderView\") ? rfc.rootFolderView() : null;\n  const view = can(root, \"dockListView\") ? root.dockListView() : null;\n  return { provider, config, dock, view };\n}\n// iOS's own values for the Dock. Nobody has changed a fresh provider, so these are right whatever the Dock shows now.\nfunction readStock(p) {\n  let c = null;\n  try {\n    const K = cls(\"SBHDefaultIconListLayoutProvider\");\n    if (K && can(p.provider, \"screenType\") && can(p.provider, \"layoutOptions\")) {\n      const made = K.alloc();\n      if (can(made, \"initWithScreenType:layoutOptions:\")) c = configOf(made.initWithScreenType_layoutOptions_(p.provider.screenType(), p.provider.layoutOptions()));\n    }\n  } catch (e) { c = null; }\n  const own = !!c;\n  if (!c) c = p.config;                                             // (without a fresh provider: what the Dock says now)\n  const columns = c.numberOfPortraitColumns();\n  return { columns: own || columns < WANT ? columns : 4, info: can(c, \"iconImageInfo\") ? c.iconImageInfo() : null };\n}\n\nfunction apply() {\n  planned = false;\n  const p = parts();\n  if (!p) { if (++tries <= 6) after(2, apply); else say(\"the Dock was not found, nothing was changed\"); return; }\n  const grid = p.dock.gridSize();                                   // [columns, rows]\n  if (!grid || grid.length !== 2 || grid[1] !== 1) { say(\"this Dock is not one row of icons, it is left as it is\"); return; }\n  if (!stock) stock = readStock(p);\n  let want = on ? WANT : stock.columns, note = \"\";\n  if (want < grid[0] && p.dock.numberOfIcons() > want) { want = grid[0]; note = \"; it holds more icons than iOS's Dock takes, so it stays until the next respring\"; }\n  if (p.config.numberOfPortraitColumns() !== want) p.config.setNumberOfPortraitColumns_(want);\n  if (grid[0] !== want) {\n    const lost = p.dock.changeGridSize_options_([want, 1], 0);\n    if (lost && lost.length) {                                      // (the check above rules it out; if it happens, nothing may be lost)\n      p.dock.changeGridSize_options_([grid[0], 1], 0);\n      for (const icon of lost) p.dock.addIcon_(icon);\n      p.config.setNumberOfPortraitColumns_(grid[0]);\n      note = \"; it had no room for its icons and is left as it was\";\n    }\n  }\n  // The size of the icons\n  const scale = on ? number(\"iconScale\", 50, 100, 100) / 100 : 1;\n  let sized = false;\n  if (stock.info && stock.info.length === 4 && can(p.config, \"setIconImageInfo:\")) {\n    const dots = stock.info[2] > 0 ? stock.info[2] : 1, on = v => Math.round(v * scale * dots) / dots;        // (whole pixels)\n    const info = near(scale, 1) ? stock.info : [on(stock.info[0]), on(stock.info[1]), stock.info[2], stock.info[3] * scale];\n    if (!near(p.config.iconImageInfo()[0], info[0])) {\n      p.config.setIconImageInfo_(info);\n      if (can(p.view, \"removeAllIconViews\")) p.view.removeAllIconViews();\n    }\n    sized = true;\n  }\n  if (can(p.view, \"setIconsNeedLayout\")) p.view.setIconsNeedLayout();\n  if (can(p.view, \"layoutIconsIfNeeded\")) p.view.layoutIconsIfNeeded();\n  say(\"the Dock takes \" + p.dock.gridSize()[0] + \" icons\" + (sized && !near(scale, 1) ? \", icons \" + Math.round(scale * 100) + \" %\" : \"\") + note);\n}\n// Several changes in a row (the slider being moved) become one pass\nfunction plan() { if (!planned) { planned = true; after(0.4, apply); } }\n\napply();\nonPrefs(plan);\nonSwitch(state => { on = state; tries = 0; apply(); });\n"
+}

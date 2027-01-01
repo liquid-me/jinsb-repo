@@ -12,6 +12,6 @@ Source for jinsb: add `https://liquid-me.github.io/jinsb-repo/`
 
 **ColorBadge EN 1.4-en3** — the same tweak with English settings (same script as ColorBadge DE; install only one of the two). GPLv3.
 
-**FiveIconDock 1.0** — five icons in the Dock. No settings, no timer.
+**FiveIconDock 1.1** — five icons in the Dock, and a slider for the size of the Dock's icons. No timer, no hook.
 
-**FiveColumns 1.0** — five icons side by side on the Home Screen pages. Rows, icon size, folders and the Dock are left alone.
+**FiveColumns 1.1** — five icons side by side on the Home Screen pages. Settings: rows (4 to 8), icon size, hidden labels, hidden widget names, spacing, and widgets fitted to the grid.
