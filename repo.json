@@ -35,12 +35,12 @@
   {
    "id": "local.colorbadge.de",
    "name": "ColorBadge DE",
-   "version": "1.4-de1",
+   "version": "1.4-de2",
    "author": "YV5B0 (Original), deutsche Fassung mit Rand: liquid-me",
    "description": "Jedes Benachrichtigungs-Abzeichen bekommt die Farbe seiner App, oder alle eine Farbe. Neu: ein Rand um das Abzeichen. Abwandlung von ColorBadge 1.4 von YV5B0, GPLv3.",
    "section": "Home Screen",
-   "file": "packages/local.colorbadge.de-1.4-de1.json",
-   "sha256": "c54ccf99ee70a6c0520f7899fe5d851453fb4afa2b773b529e335df4b9130eb5"
+   "file": "packages/local.colorbadge.de-1.4-de2.json",
+   "sha256": "421555d5e7b41c00b51f88a4e06fdc49d9646f6b839ad8c93d4e685a0ad2cf77"
   }
  ]
 }
