@@ -5,12 +5,12 @@
   {
    "id": "local.timemover.plus",
    "name": "TimeMover Plus",
-   "version": "1.2",
+   "version": "1.3",
    "author": "Mr-P0tat00 (original TimeMover 1.0), local changes",
-   "description": "TimeMover with Hide Date and a separate offset for the date line.",
+   "description": "TimeMover with Hide Date, a separate offset for the date line and left alignment of the date with the clock.",
    "section": "Lock Screen",
-   "file": "packages/local.timemover.plus-1.2.json",
-   "sha256": "df0b1115447f341d52ae8e3f4151512d2e6989a9c2cc251db8ba812fecaa1b8d"
+   "file": "packages/local.timemover.plus-1.3.json",
+   "sha256": "f08cb2fce55b110ae2c6c2f176941f26211024e943ccb610f0e895108e4a51a4"
   }
  ]
 }
