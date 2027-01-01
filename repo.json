@@ -1,0 +1,16 @@
+{
+ "name": "liquid-me's Repo",
+ "description": "Tweaks for jinsb",
+ "packages": [
+  {
+   "id": "local.timemover.plus",
+   "name": "TimeMover Plus",
+   "version": "1.1",
+   "author": "Mr-P0tat00 (original TimeMover 1.0), local changes",
+   "description": "TimeMover with Hide Date and a separate offset for the date line.",
+   "section": "Lock Screen",
+   "file": "packages/local.timemover.plus-1.1.json",
+   "sha256": "339fb5d2f684e8ca3e26ac3273d996e14bbbaa0337f8a54fe221d38c30faeac5"
+  }
+ ]
+}
