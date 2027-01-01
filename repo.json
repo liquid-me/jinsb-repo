@@ -61,6 +61,26 @@
    "section": "Test",
    "file": "packages/local.tmprobe-2.0.json",
    "sha256": "c7fa69d87071c4e209b2a6361a4fe53b9f7abcea65e34b95ff3b29556b6b3061"
+  },
+  {
+   "id": "local.fiveicondock",
+   "name": "FiveIconDock",
+   "version": "1.0",
+   "author": "liquid-me",
+   "description": "Five icons in the Dock. / Fünf Icons im Dock.",
+   "section": "Home Screen",
+   "file": "packages/local.fiveicondock-1.0.json",
+   "sha256": "c2282195490718e64d4fe6017e7dee6115911a0bf21d07eea5328a80ddfa24d0"
+  },
+  {
+   "id": "local.fivecolumns",
+   "name": "FiveColumns",
+   "version": "1.0",
+   "author": "liquid-me",
+   "description": "Five icons side by side on the Home Screen pages. / Fünf Icons nebeneinander auf den Seiten des Startbildschirms.",
+   "section": "Home Screen",
+   "file": "packages/local.fivecolumns-1.0.json",
+   "sha256": "f5e9dbc4dcb8db19d7ac39b12afacae6e37574f07d3a9383ad46486e7ac8fd26"
   }
  ]
 }
