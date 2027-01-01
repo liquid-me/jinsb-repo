@@ -15,12 +15,12 @@
   {
    "id": "local.hidedock",
    "name": "Hide Dock",
-   "version": "1.2",
+   "version": "1.3",
    "author": "liquid-me (view path: MinePlayer16, glass method: 34306)",
    "description": "Hides the dock background on the Home Screen. Icons stay.",
    "section": "Home Screen",
-   "file": "packages/local.hidedock-1.2.json",
-   "sha256": "945f8311b8ac156a31803a743faf663d2ad9b36446955d25bc63709f8e879468"
+   "file": "packages/local.hidedock-1.3.json",
+   "sha256": "45fa4f2c194ae79538e02e456dfd6445b9d8ec69c45bc28345032ca8703cdfc3"
   }
  ]
 }
