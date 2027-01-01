@@ -1,0 +1,199 @@
+{
+ "id": "local.timemover.plus",
+ "name": "TimeMover Plus",
+ "version": "2.3",
+ "author": "Mr-P0tat00 (original TimeMover 1.0), local changes",
+ "description": "TimeMover with Hide Date, a separate offset for the date line and left alignment of the date with the clock.",
+ "section": "Lock Screen",
+ "prefs": [
+  {
+   "key": "offsetXExact",
+   "title": "Clock · Horizontal Offset (X)",
+   "kind": "text",
+   "default": "-100"
+  },
+  {
+   "key": "offsetYExact",
+   "title": "Clock · Vertical Offset (Y)",
+   "kind": "text",
+   "default": "2"
+  },
+  {
+   "key": "scaleExact",
+   "title": "Clock · Scale (%)",
+   "kind": "text",
+   "default": "55"
+  },
+  {
+   "key": "alphaExact",
+   "title": "Clock · Opacity (%)",
+   "kind": "text",
+   "default": "100"
+  },
+  {
+   "key": "moveComplications",
+   "title": "Clock · Move Date & Widgets Together",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideDate",
+   "title": "Date · Hide",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "dateAlignLeft",
+   "title": "Date · Align Left With Clock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dateOffsetXExact",
+   "title": "Date · Horizontal Offset (X)",
+   "kind": "text",
+   "default": "0"
+  },
+  {
+   "key": "dateOffsetYExact",
+   "title": "Date · Vertical Offset (Y)",
+   "kind": "text",
+   "default": "24"
+  },
+  {
+   "key": "showWeather",
+   "title": "Weather · Show (icon + temperature)",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "weatherLat",
+   "title": "Weather · Latitude (e.g. 52.52)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "weatherLon",
+   "title": "Weather · Longitude (e.g. 13.41)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "weatherUnit",
+   "title": "Weather · Temperature Unit",
+   "kind": "choice",
+   "default": "°C",
+   "options": [
+    "°C",
+    "°F"
+   ]
+  },
+  {
+   "key": "iconPack",
+   "title": "Weather · Icon Set (folder in WeatherIcons; empty = system symbols)",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "iconSize",
+   "title": "Weather · Icon Size (pt)",
+   "kind": "text",
+   "default": "22"
+  },
+  {
+   "key": "weatherX",
+   "title": "Weather · Horizontal Offset (X)",
+   "kind": "text",
+   "default": "0"
+  },
+  {
+   "key": "weatherY",
+   "title": "Weather · Vertical Offset (Y, below the clock)",
+   "kind": "text",
+   "default": "30"
+  },
+  {
+   "key": "showCalendar",
+   "title": "Calendar · Show Events",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "calTemplate",
+   "title": "Calendar · Event Line Template",
+   "kind": "text",
+   "default": "{event1Date} {event1Time}: {event1}"
+  },
+  {
+   "key": "calCount",
+   "title": "Calendar · Number of Events (1-5)",
+   "kind": "text",
+   "default": "3"
+  },
+  {
+   "key": "calDays",
+   "title": "Calendar · Look Ahead (days)",
+   "kind": "text",
+   "default": "7"
+  },
+  {
+   "key": "calColor",
+   "title": "Calendar · Color Indicator",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "calColorWidth",
+   "title": "Calendar · Indicator Width (pt)",
+   "kind": "text",
+   "default": "4"
+  },
+  {
+   "key": "calColorHeight",
+   "title": "Calendar · Indicator Height (pt)",
+   "kind": "text",
+   "default": "12"
+  },
+  {
+   "key": "calX",
+   "title": "Calendar · Horizontal Offset (X)",
+   "kind": "text",
+   "default": "0"
+  },
+  {
+   "key": "calY",
+   "title": "Calendar · Vertical Offset (Y, below the clock)",
+   "kind": "text",
+   "default": "60"
+  },
+  {
+   "key": "infoAlignLeft",
+   "title": "Weather & Calendar · Align Left With Clock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "infoSize",
+   "title": "Weather & Calendar · Text Size (pt)",
+   "kind": "text",
+   "default": "15"
+  },
+  {
+   "kind": "note",
+   "title": "Type the numbers (negative values and decimals are fine). An empty field uses the default: X -100, Y 2, scale 55, opacity 100, date X 0, date Y 24."
+  },
+  {
+   "kind": "note",
+   "title": "Weather: without latitude and longitude nothing is requested. The place is rounded to two decimals and sent to open-meteo.com about every 20 minutes."
+  },
+  {
+   "kind": "note",
+   "title": "Icon sets: each set is a folder inside WeatherIcons in jinsb's Documents (WeatherIcons/MySet/rain.png); type the folder name into Icon Set. File names: clear-day, clear-night, partly-cloudy-day, partly-cloudy-night, cloudy, fog, drizzle, rain, sleet, snow, thunderstorm (png, jpg, heic, webp, gif). A weather without a picture uses the system symbol."
+  },
+  {
+   "kind": "note",
+   "title": "Events: the template is one line, written for event 1, and repeats for the next events. Placeholders: {event1Date} {event1Time} {event1}. All-day events have no time."
+  }
+ ],
+ "script": "const UIView = cls(\"UIView\");\nlet enabled = true;\n\n// Clock targets (unchanged from TimeMover 1.0 by Mr-P0tat00).\nconst CLOCK_TARGETS = [\"CSProminentDisplayView\", \"CSProminentTimeView\", \"SBFLockScreenDateView\"];\n// Candidates for the view that draws only the DATE line. Which one exists depends on the iOS version;\n// every class that exists is handled, the others are skipped.\nconst DATE_TARGETS = [\"CSProminentSubtitleDateView\", \"CSProminentSubtitleView\",\n                      \"SBFLockScreenDateSubtitleDateView\", \"SBFLockScreenDateSubtitleView\"];\n\nfunction num(key, fallback) {\n  const v = Number(pref(key));\n  return isNaN(v) ? fallback : v;\n}\n\n// Every number is typed into a text field (\"12\", \"-7.5\", \"12,5\"). An empty or unreadable field means the default.\nconst DEFAULTS = { offsetX: -100, offsetY: 2, scale: 55, alpha: 100, dateOffsetX: 0, dateOffsetY: 24 };\n\nfunction exact(key) {\n  const fallback = DEFAULTS[key];\n  let raw = null;\n  try { raw = pref(key + \"Exact\"); } catch (e) {}\n  if (raw === null || raw === undefined) return fallback;\n  const t = String(raw).trim().replace(\",\", \".\");\n  if (t === \"\") return fallback;\n  const v = Number(t);\n  return isFinite(v) ? v : fallback;\n}\n\nfunction getParams() {\n  return {\n    dx: exact(\"offsetX\"),\n    dy: exact(\"offsetY\"),\n    scale: Math.max(1, exact(\"scale\")) / 100.0,\n    alpha: Math.max(0, Math.min(100, exact(\"alpha\"))) / 100.0,\n    moveAll: pref(\"moveComplications\") === true,\n    hideDate: pref(\"hideDate\") === true,\n    dateDx: exact(\"dateOffsetX\"),\n    dateDy: exact(\"dateOffsetY\"),\n    alignLeft: pref(\"dateAlignLeft\") !== false\n  };\n}\n\nfunction setLayer(view, dx, dy, scale) {\n  const layer = view.layer();\n  if (!layer) return;\n  layer.setValue_forKeyPath_(dx, \"transform.translation.x\");\n  layer.setValue_forKeyPath_(dy, \"transform.translation.y\");\n  layer.setValue_forKeyPath_(scale, \"transform.scale\");\n}\n\nfunction resetView(view) {\n  if (!view) return;\n  try {\n    view.setAlpha_(1.0);\n    setLayer(view, 0, 0, 1.0);\n  } catch (e) {}\n}\n\nfunction applyClockTransform(view) {\n  if (!view) return;\n  if (!enabled) { resetView(view); return; }\n  try {\n    const p = getParams();\n    view.setAlpha_(p.alpha);\n    setLayer(view, p.dx, p.dy, p.scale);\n  } catch (e) {}\n}\n\n// The date line: its own offset (added to whatever its parent is moved by) and \"Hide Date\".\n// ---- Date line -------------------------------------------------------------------------------------------\n// The date is moved by shifting the bounds origin of its view (what is inside moves; the system does not undo it).\n// \"Align Date Left With Clock\" measures where the clock digits and the date text start on screen and keeps the\n// date's left edge on the clock's left edge (the date offset X is then added on top as a fine adjustment).\n\nfunction isLabel(v) {\n  try { const c = cls(\"UILabel\"); return !!c && v.isKindOfClass_(c); } catch (e) { return false; }\n}\n\nfunction visible(v) {\n  try { return !v.isHidden() && v.alpha() > 0.01; } catch (e) { return true; }\n}\n\n// Rectangle of `v`'s own content in window coordinates: the text rectangle for a label, else its bounds.\nfunction contentRectOnScreen(v) {\n  try {\n    let r = v.bounds();\n    if (!r) return null;\n    if (isLabel(v)) {\n      try { const t = v.textRectForBounds_limitedToNumberOfLines_(r, 0); if (t && t[2] > 0) r = t; } catch (e) {}\n    }\n    const w = v.convertRect_toView_(r, null);\n    if (!w || !isFinite(w[0]) || !isFinite(w[2]) || w[2] < 1) return null;\n    return w;\n  } catch (e) { return null; }\n}\n\n// Left edge (window x) of everything visible inside `view`; `fromChildren` tells whether it came from subviews.\nfunction inkLeft(view, depth) {\n  let subs = null;\n  try { subs = view.subviews(); } catch (e) {}\n  let best = null, fromChildren = false;\n  if (subs && subs.length > 0 && depth < 6) {\n    for (let i = 0; i < subs.length && i < 40; i++) {\n      const sub = subs[i];\n      if (!sub || !visible(sub)) continue;\n      const r = inkLeft(sub, depth + 1);\n      if (r && (best === null || r.x < best)) { best = r.x; fromChildren = true; }\n    }\n  }\n  if (best === null) {\n    const w = contentRectOnScreen(view);\n    if (w) best = w[0];\n  }\n  return best === null ? null : { x: best, fromChildren: fromChildren };\n}\n\nfunction clockLeftOnScreen() {\n  const names = [\"CSProminentTimeView\", \"SBFLockScreenDateView\"];\n  for (const name of names) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) {\n      try { if (!v.window()) continue; } catch (e) { continue; }\n      const r = inkLeft(v, 0);\n      if (r) return r.x;\n    }\n  }\n  return null;\n}\n\nfunction setDateOrigin(view, sx, sy) {\n  const layer = view.layer();\n  if (!layer) return;\n  layer.setValue_forKeyPath_(-sx, \"bounds.origin.x\");\n  layer.setValue_forKeyPath_(-sy, \"bounds.origin.y\");\n}\n\nfunction applyDateTransform(view) {\n  if (!view) return;\n  try {\n    if (!enabled) { view.setAlpha_(1.0); setDateOrigin(view, 0, 0); return; }\n    const p = getParams();\n    view.setAlpha_(p.hideDate ? 0.0 : 1.0);\n    let sx = p.dateDx;\n    if (p.alignLeft) {\n      let cur = 0;\n      try { const b = view.bounds(); if (b && isFinite(b[0])) cur = -b[0]; } catch (e) {}\n      const clock = clockLeftOnScreen();\n      const ink = inkLeft(view, 0);\n      // One unit of shift inside the date view is `k` points on screen (the group may be scaled).\n      let k = 1;\n      try { const u = view.convertRect_toView_([0, 0, 100, 1], null); if (u && u[2] > 1) k = u[2] / 100.0; } catch (e) {}\n      if (clock !== null && ink && ink.fromChildren && k > 0.05) {\n        const want = cur + (clock - ink.x) / k + p.dateDx;\n        if (isFinite(want)) sx = Math.abs(want - cur) < 0.5 ? cur : want;\n      } else {\n        log(\"TimeMover Plus: date alignment could not measure\", clock, ink ? ink.x : null, ink ? ink.fromChildren : null);\n      }\n    }\n    setDateOrigin(view, sx, p.dateDy);\n  } catch (e) {}\n}\n\nfunction refreshDates() {\n  for (const name of DATE_TARGETS) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) applyDateTransform(v);\n  }\n}\n\nfunction targetClassName() {\n  const moveAll = pref(\"moveComplications\") === true;\n  if (moveAll) {\n    if (cls(\"CSProminentDisplayView\")) return \"CSProminentDisplayView\";\n    if (cls(\"SBFLockScreenDateView\")) return \"SBFLockScreenDateView\";\n  } else {\n    if (cls(\"CSProminentTimeView\")) return \"CSProminentTimeView\";\n    if (cls(\"SBFLockScreenDateView\")) return \"SBFLockScreenDateView\";\n  }\n  return null;\n}\n\nfunction refreshAll() {\n  const activeName = targetClassName();\n  for (const name of CLOCK_TARGETS) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) {\n      if (enabled && name === activeName) applyClockTransform(v); else resetView(v);\n    }\n  }\n  refreshDates();\n}\n\nafter(1.0, () => {\n  for (const name of CLOCK_TARGETS) {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      orig();\n      if (enabled && name === targetClassName()) applyClockTransform(self);\n      // The parent may place the date again in its own layout: put the date shift back afterwards.\n      if (enabled) refreshDates();\n    });\n  }\n  for (const name of DATE_TARGETS) {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      orig();\n      if (enabled) applyDateTransform(self);\n    });\n  }\n  refreshAll();\n});\n\n// ==== Info lines under the clock: weather (icon + temperature) and calendar events (new in 1.6) ===============\n// Weather comes from open-meteo.com for the place typed into the settings (rounded to two decimals); without a\n// place nothing is requested. Icons: a folder with pictures inside the jinsb app's Documents (\"Icon Pack Folder\"),\n// else the system's own symbols. Calendar: the next events of the device's calendars, one line per event, written\n// after the template ({event1Date} {event1Time}: {event1}).\n\nconst INFO_TAG = 730480, ICON_TAG = 730481, TEMP_TAG = 730482, CAL_TAG = 730483, DOT_TAG = 730490;\nlet weather = null;            // { temp, code, day, at }\nlet weatherKey = \"\", weatherBusy = false;\nlet events = [];               // [{ date, time, title }]\nlet docsDir = null, docsTried = false;\nconst imageCache = {};\nlet infoKey = \"\";\n\nfunction has(obj, sel) {\n  try { return !!obj && !!obj.respondsToSelector_(sel); } catch (e) { return false; }\n}\nfunction textPref(key, fallback) {\n  let raw = null;\n  try { raw = pref(key); } catch (e) {}\n  if (raw === null || raw === undefined) return fallback;\n  const t = String(raw).trim();\n  return t === \"\" ? fallback : t;\n}\nfunction numPref(key, fallback, lo, hi) {\n  const v = Number(textPref(key, String(fallback)).replace(\",\", \".\"));\n  if (!isFinite(v)) return fallback;\n  return Math.max(lo, Math.min(hi, v));\n}\nfunction place() {\n  const a = textPref(\"weatherLat\", \"\"), o = textPref(\"weatherLon\", \"\");\n  if (a === \"\" || o === \"\") return null;\n  const lat = Number(a.replace(\",\", \".\")), lon = Number(o.replace(\",\", \".\"));\n  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;\n  return { lat: lat.toFixed(2), lon: lon.toFixed(2) };\n}\nconst wantWeather = () => enabled && pref(\"showWeather\") === true && place() !== null;\nconst wantCalendar = () => enabled && pref(\"showCalendar\") === true;\n\n// ---- weather ----\nfunction weatherURL() {\n  const p = place();\n  if (!p) return null;\n  const unit = textPref(\"weatherUnit\", \"°C\").indexOf(\"F\") >= 0 ? \"&temperature_unit=fahrenheit\" : \"\";\n  return \"https://api.open-meteo.com/v1/forecast?latitude=\" + p.lat + \"&longitude=\" + p.lon + \"&current=temperature_2m,weather_code,is_day\" + unit;\n}\nfunction fetchWeather() {\n  if (!wantWeather() || weatherBusy) return;\n  const address = weatherURL();\n  if (!address) return;\n  try {\n    const url = cls(\"NSURL\").URLWithString_(address);\n    if (!url) return;\n    const req = cls(\"NSURLRequest\").requestWithURL_cachePolicy_timeoutInterval_(url, 1, 20);\n    const task = cls(\"NSURLSession\").sharedSession().dataTaskWithRequest_(req);\n    weatherBusy = true;\n    task.resume();\n    // No completion block can be passed from a script: the answer is picked up from the URL cache afterwards.\n    after(8, () => {\n      weatherBusy = false;\n      try {\n        const cache = cls(\"NSURLCache\").sharedURLCache();\n        const cached = cache.cachedResponseForRequest_(req);\n        if (!cached || !has(cached, \"data\")) { log(\"TimeMover Plus: no weather answer\"); return; }\n        const data = cached.data();\n        const s = data ? cls(\"NSString\").alloc().initWithData_encoding_(data, 4) : null;\n        try { cache.removeCachedResponseForRequest_(req); } catch (e) {}\n        const c = s ? (JSON.parse(String(s)).current || null) : null;\n        if (!c || !isFinite(Number(c.temperature_2m))) { log(\"TimeMover Plus: weather answer unreadable\"); return; }\n        weather = { temp: Number(c.temperature_2m), code: Number(c.weather_code), day: Number(c.is_day) !== 0, at: Date.now() };\n        weatherKey = address;\n        layoutInfo();\n      } catch (e) { log(\"TimeMover Plus: weather \" + e); }\n    });\n  } catch (e) { weatherBusy = false; log(\"TimeMover Plus: weather request \" + e); }\n}\n// [name in an icon pack, system symbol] for a WMO weather code\nfunction condition(code, day) {\n  if (code === 0) return day ? [\"clear-day\", \"sun.max.fill\"] : [\"clear-night\", \"moon.stars.fill\"];\n  if (code === 1 || code === 2) return day ? [\"partly-cloudy-day\", \"cloud.sun.fill\"] : [\"partly-cloudy-night\", \"cloud.moon.fill\"];\n  if (code === 3) return [\"cloudy\", \"cloud.fill\"];\n  if (code === 45 || code === 48) return [\"fog\", \"cloud.fog.fill\"];\n  if (code >= 51 && code <= 55) return [\"drizzle\", \"cloud.drizzle.fill\"];\n  if (code === 56 || code === 57 || code === 66 || code === 67) return [\"sleet\", \"cloud.sleet.fill\"];\n  if ((code >= 61 && code <= 65) || (code >= 80 && code <= 82)) return [\"rain\", \"cloud.rain.fill\"];\n  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return [\"snow\", \"cloud.snow.fill\"];\n  if (code >= 95 && code <= 99) return [\"thunderstorm\", \"cloud.bolt.rain.fill\"];\n  return [\"cloudy\", \"cloud.fill\"];\n}\n// File names tried in the pack folder, in this order\nfunction packNames(code, day) {\n  const name = condition(code, day)[0], base = name.replace(/-(day|night)$/, \"\");\n  const list = [code + (day ? \"d\" : \"n\"), String(code), name];\n  if (base !== name) list.push(base);\n  return list;\n}\nfunction jinsbDocuments() {\n  if (docsTried) return docsDir;\n  docsTried = true;\n  try {\n    const W = cls(\"LSApplicationWorkspace\");\n    if (!W || !has(W, \"defaultWorkspace\")) return null;\n    const ws = W.defaultWorkspace();\n    if (!has(ws, \"allInstalledApplications\")) return null;\n    const apps = ws.allInstalledApplications() || [];\n    for (let i = 0; i < apps.length && i < 600; i++) {\n      const a = apps[i];\n      if (!has(a, \"localizedName\") || String(a.localizedName()).toLowerCase() !== \"jinsb\") continue;\n      if (!has(a, \"dataContainerURL\")) return null;\n      const url = a.dataContainerURL();\n      docsDir = url ? String(url.path()) + \"/Documents\" : null;\n      break;\n    }\n  } catch (e) { log(\"TimeMover Plus: folder \" + e); }\n  return docsDir;\n}\n// Icon sets: each set is a folder of its own inside \"WeatherIcons\" in jinsb's Documents, e.g. WeatherIcons/MySet/rain.png;\n// the set's name is typed into the settings. Without a name the system's own symbols are shown.\n// WeatherIcons is made on the first start (the file names are listed in the tweak's settings).\nconst ICON_ROOT = \"WeatherIcons\", IMAGE_TYPES = [\"png\", \"jpg\", \"jpeg\", \"heic\", \"webp\", \"gif\"];\nconst iconSet = () => textPref(\"iconPack\", \"\").replace(/[\\/\\\\]|\\.\\./g, \"\");\n// Folders tried for the chosen set, in this order (the last one: a folder of that name next to WeatherIcons, as in 1.9)\nfunction iconFolders(dir) {\n  const set = iconSet(), root = dir + \"/\" + ICON_ROOT + \"/\";\n  return set === \"\" ? [] : set === ICON_ROOT ? [root] : [root + set + \"/\", dir + \"/\" + set + \"/\"];\n}\nlet folderMade = false;\nfunction makeIconFolder() {\n  if (folderMade) return;\n  folderMade = true;\n  try {\n    const dir = jinsbDocuments();\n    if (!dir) return;\n    const fm = cls(\"NSFileManager\").defaultManager(), path = dir + \"/\" + ICON_ROOT;\n    if (!fm.fileExistsAtPath_(path)) fm.createDirectoryAtPath_withIntermediateDirectories_attributes_error_(path, true, null, null);\n  } catch (e) { log(\"TimeMover Plus: icon folder \" + e); }\n}\nfunction weatherImage() {\n  if (!weather) return null;\n  const dir = iconSet() === \"\" ? null : jinsbDocuments();\n  if (dir) try {\n    const fm = cls(\"NSFileManager\").defaultManager();\n    for (const folder of iconFolders(dir)) for (const n of packNames(weather.code, weather.day)) for (const type of IMAGE_TYPES) {\n      const path = folder + n + \".\" + type;\n      if (imageCache[path]) return imageCache[path];\n      if (!fm.fileExistsAtPath_(path)) continue;\n      const img = cls(\"UIImage\").imageWithContentsOfFile_(path);\n      if (img) { imageCache[path] = img; return img; }\n    }\n  } catch (e) { log(\"TimeMover Plus: icon \" + e); }\n  try { return cls(\"UIImage\").systemImageNamed_(condition(weather.code, weather.day)[1]); } catch (e) { return null; }\n}\n\n// ---- calendar ----\nlet eventStore = null, dateFormat = null, timeFormat = null;\nfunction formatter(template) {\n  const f = cls(\"NSDateFormatter\").alloc().init();\n  f.setLocalizedDateFormatFromTemplate_(template);\n  return f;\n}\nfunction loadEvents() {\n  if (!wantCalendar()) { events = []; return; }\n  try {\n    if (!cls(\"EKEventStore\")) {\n      const b = cls(\"NSBundle\").bundleWithPath_(\"/System/Library/Frameworks/EventKit.framework\");\n      if (b) b.load();\n    }\n    const K = cls(\"EKEventStore\");\n    if (!K) { log(\"TimeMover Plus: no calendar\"); return; }\n    if (!eventStore) eventStore = K.alloc().init(); else if (has(eventStore, \"reset\")) eventStore.reset();\n    if (!has(eventStore, \"predicateForEventsWithStartDate:endDate:calendars:\") || !has(eventStore, \"eventsMatchingPredicate:\")) return;\n    const D = cls(\"NSDate\");\n    const days = numPref(\"calDays\", 7, 1, 60);\n    const pred = eventStore.predicateForEventsWithStartDate_endDate_calendars_(D.date(), D.dateWithTimeIntervalSinceNow_(days * 86400), null);\n    const found = pred ? (eventStore.eventsMatchingPredicate_(pred) || []) : [];\n    const rows = [];\n    for (let i = 0; i < found.length && i < 60; i++) {\n      const e = found[i];\n      if (!has(e, \"startDate\")) continue;\n      const d = e.startDate();\n      if (d) rows.push({ e: e, d: d, t: Number(d.timeIntervalSince1970()) });\n    }\n    rows.sort((a, b) => a.t - b.t);\n    if (!dateFormat) { dateFormat = formatter(\"EEEdMM\"); timeFormat = formatter(\"jmm\"); }\n    const list = [];\n    for (const r of rows.slice(0, 9)) {\n      const allDay = has(r.e, \"isAllDay\") && !!r.e.isAllDay();\n      const title = has(r.e, \"title\") && r.e.title() ? String(r.e.title()) : \"\";\n      // the colour of the event's calendar, kept as a reference (a CGColor) for the indicator in front of the line\n      let color = null;\n      try { if (has(r.e, \"calendar\")) { const c = r.e.calendar(); if (c && has(c, \"CGColor\")) color = c.CGColor(); } } catch (e) {}\n      list.push({ date: String(dateFormat.stringFromDate_(r.d)), time: allDay ? \"\" : String(timeFormat.stringFromDate_(r.d)), title: title, color: color });\n    }\n    events = list;\n  } catch (e) { log(\"TimeMover Plus: calendar \" + e); }\n}\nlet lineEvents = [];          // the event behind each shown line (for its calendar colour)\n// One line per event. The template is written for event 1 and is repeated for the following events;\n// {event2…} in a template means \"the event after this line's one\".\nfunction eventLines(template, list, count) {\n  const lines = [];\n  lineEvents = [];\n  for (let i = 0; i < count && i < list.length; i++) {\n    const s = template.replace(/\\{event(\\d)(Date|Time)?\\}/g, (all, k, what) => {\n      const ev = list[i + Number(k) - 1];\n      if (!ev) return \"\";\n      return what === \"Date\" ? ev.date : what === \"Time\" ? ev.time : ev.title;\n    }).replace(/\\s+:/g, \":\").replace(/\\s{2,}/g, \" \").trim();\n    if (s !== \"\" && s !== \":\") { lines.push(s); lineEvents.push(list[i]); }\n  }\n  return lines;\n}\n\n// ---- the views ----\n// Rectangle (window coordinates) around everything visible inside `view`: the digits, not the view's own frame.\nfunction inkRect(view, depth) {\n  let subs = null;\n  try { subs = view.subviews(); } catch (e) {}\n  let box = null;\n  if (subs && subs.length > 0 && depth < 6) {\n    for (let i = 0; i < subs.length && i < 40; i++) {\n      const sub = subs[i];\n      if (!sub || !visible(sub)) continue;\n      const r = inkRect(sub, depth + 1);\n      if (!r) continue;\n      if (!box) box = r.slice();\n      else {\n        const right = Math.max(box[0] + box[2], r[0] + r[2]), bottom = Math.max(box[1] + box[3], r[1] + r[3]);\n        box[0] = Math.min(box[0], r[0]); box[1] = Math.min(box[1], r[1]);\n        box[2] = right - box[0]; box[3] = bottom - box[1];\n      }\n    }\n  }\n  return box || contentRectOnScreen(view);\n}\n// The clock on the Lock Screen: [its digits' rectangle on screen, the view the info lines are put into].\n// The lines go next to the clock group (not into the window), so they come and go with the Lock Screen.\nfunction clockAndHost() {\n  let rect = null, host = null;\n  for (const name of [\"CSProminentTimeView\", \"SBFLockScreenDateView\"]) {\n    if (rect || !cls(name)) continue;\n    for (const v of views(name)) {\n      try { if (!v.window()) continue; } catch (e) { continue; }\n      rect = inkRect(v, 0);\n      if (rect) break;\n    }\n  }\n  for (const name of [\"CSProminentDisplayView\", \"SBFLockScreenDateView\"]) {\n    if (host || !cls(name)) continue;\n    for (const v of views(name)) {\n      try { if (!v.window()) continue; host = v.superview() || v.window(); } catch (e) { continue; }\n      if (host) break;\n    }\n  }\n  return [rect, host];\n}\nlet infoBox = null;\nfunction removeInfo() {\n  infoKey = \"\";\n  try { if (infoBox) infoBox.removeFromSuperview(); } catch (e) {}\n  infoBox = null;\n}\nfunction makeLabel(tag) {\n  const l = cls(\"UILabel\").alloc().init();\n  l.setTag_(tag);\n  l.setTextColor_(cls(\"UIColor\").whiteColor());\n  l.setLineBreakMode_(4);\n  // a soft shadow keeps the text readable on a bright wallpaper\n  try {\n    const layer = l.layer();\n    layer.setShadowOpacity_(0.35); layer.setShadowRadius_(2); layer.setShadowOffset_([0, 1]);\n  } catch (e) {}\n  return l;\n}\nconst MAX_LINES = 5;\nfunction layoutInfo() {\n  try {\n    const showW = wantWeather() && weather !== null && weatherKey === weatherURL(), showC = wantCalendar();\n    const lines = showC ? eventLines(textPref(\"calTemplate\", \"{event1Date} {event1Time}: {event1}\"), events, numPref(\"calCount\", 3, 1, MAX_LINES)) : [];\n    if (!showW && lines.length === 0) { removeInfo(); return; }\n    const found = clockAndHost(), clock = found[0], host = found[1];\n    if (!clock || !host) { if (infoBox) try { infoBox.setHidden_(true); infoKey = \"\"; } catch (e) {} return; }\n    const size = numPref(\"infoSize\", 15, 8, 40), icon = numPref(\"iconSize\", 22, 8, 80);\n    const width = (device && device.width) ? device.width : 390;\n    // the block starts at the clock digits' left edge and bottom; weather and events have their own offsets from there\n    const x = pref(\"infoAlignLeft\") !== false ? clock[0] : 0, y = clock[1] + clock[3];\n    const wx = numPref(\"weatherX\", 0, -500, 500), wy = numPref(\"weatherY\", 30, -500, 900);\n    const cx = numPref(\"calX\", 0, -500, 500), cy = numPref(\"calY\", 60, -500, 900);\n    const lineH = Math.ceil(size * 1.32), tempSize = Math.round(size * 1.2);\n    const rowH = Math.max(icon, Math.ceil(tempSize * 1.25));\n    const calW = Math.max(60, width - (x + cx) - 16);\n    const temp = showW ? Math.round(weather.temp) + \"°\" : \"\";\n    const dots = pref(\"calColor\") !== false, dotW = numPref(\"calColorWidth\", 4, 1, 40), dotH = Math.min(numPref(\"calColorHeight\", 12, 1, 60), lineH);\n    const textX = cx + (dots ? dotW + 6 : 0);\n    const key = [dots ? dotW + \"x\" + dotH : \"-\", x.toFixed(1), y.toFixed(1), wx, wy, cx, cy, size, icon, temp, showW ? weather.code + (weather.day ? \"d\" : \"n\") : \"-\", textPref(\"iconPack\", \"\"), lines.join(\"\\n\")].join(\"|\");\n    let box = host.viewWithTag_(INFO_TAG);\n    if (box && key === infoKey) return;\n    if (!box) {\n      removeInfo();\n      box = cls(\"UIView\").alloc().init();\n      box.setTag_(INFO_TAG);\n      box.setUserInteractionEnabled_(false);\n      try { box.setClipsToBounds_(false); } catch (e) {}\n      const image = cls(\"UIImageView\").alloc().init();\n      image.setTag_(ICON_TAG);\n      image.setContentMode_(1);\n      image.setTintColor_(cls(\"UIColor\").whiteColor());\n      box.addSubview_(image);\n      box.addSubview_(makeLabel(TEMP_TAG));\n      for (let i = 0; i < MAX_LINES; i++) {\n        box.addSubview_(makeLabel(CAL_TAG + i));\n        const dot = cls(\"UIView\").alloc().init();\n        dot.setTag_(DOT_TAG + i);\n        dot.setHidden_(true);\n        box.addSubview_(dot);\n      }\n      whenGone(box, \"removeFromSuperview\", 0);\n      host.addSubview_(box);\n      infoBox = box;\n    }\n    box.setHidden_(false);\n    let frame = [x, y, 10, 10];                            // the block does not clip: its parts may lie anywhere around it\n    try { const f = host.convertRect_fromView_(frame, null); if (f && isFinite(f[0]) && isFinite(f[1])) frame = [f[0], f[1], 10, 10]; } catch (e) {}\n    box.setFrame_(frame);\n    const image = box.viewWithTag_(ICON_TAG), tempLabel = box.viewWithTag_(TEMP_TAG);\n    image.setHidden_(!showW); tempLabel.setHidden_(!showW);\n    if (showW) {\n      image.setFrame_([wx, wy + (rowH - icon) / 2, icon, icon]);\n      image.setImage_(weatherImage());\n      tempLabel.setFrame_([wx + icon + 6, wy, 120, rowH]);\n      tempLabel.setFont_(cls(\"UIFont\").call(\"systemFontOfSize:weight:\", tempSize, 0.3));\n      tempLabel.setText_(temp);\n    }\n    const font = cls(\"UIFont\").call(\"systemFontOfSize:weight:\", size, 0.23);\n    for (let i = 0; i < MAX_LINES; i++) {\n      const l = box.viewWithTag_(CAL_TAG + i), dot = box.viewWithTag_(DOT_TAG + i);\n      if (!l) continue;\n      l.setHidden_(i >= lines.length);\n      const color = dots && i < lines.length && lineEvents[i] ? lineEvents[i].color : null;\n      if (dot) try {\n        dot.setHidden_(!color);\n        if (color) {\n          dot.setFrame_([cx, cy + i * lineH + (lineH - dotH) / 2, dotW, dotH]);\n          dot.layer().setCornerRadius_(Math.min(dotW, dotH) / 2);\n          dot.layer().setBackgroundColor_(color);\n        }\n      } catch (e) { log(\"TimeMover Plus: indicator \" + e); }\n      if (i >= lines.length) continue;\n      l.setFrame_([textX, cy + i * lineH, Math.max(40, calW - (textX - cx)), lineH]);\n      l.setFont_(font);\n      l.setAlpha_(i === 0 ? 1.0 : 0.82);\n      l.setText_(lines[i]);\n    }\n    infoKey = key;\n  } catch (e) { log(\"TimeMover Plus: info \" + e); }\n}\n// Asks for the weather when there is none for the current place or it is older than 19 minutes.\nfunction refreshWeather() {\n  if (!wantWeather()) { layoutInfo(); return; }\n  if (weather === null || weatherKey !== weatherURL() || Date.now() - weather.at > 19 * 60000) {\n    if (weatherBusy) after(4, refreshWeather); else fetchWeather();\n  }\n  layoutInfo();\n}\nfunction refreshData() {\n  if (enabled && pref(\"showWeather\") === true) makeIconFolder();\n  loadEvents();\n  refreshWeather();\n}\nlet dataPlanned = false;\nfunction planData() { if (!dataPlanned) { dataPlanned = true; after(2, () => { dataPlanned = false; refreshData(); }); } }\n\nafter(2.5, refreshData);\n// Kept light: where jinsb runs the script itself every call into SpringBoard is slow.\nevery(300, refreshData);\nevery(3, refreshAll);\nevery(9, layoutInfo);\nonPrefs(() => { refreshAll(); layoutInfo(); planData(); });\nonSwitch(on => { enabled = on; refreshAll(); if (on) planData(); else removeInfo(); });\n"
+}
