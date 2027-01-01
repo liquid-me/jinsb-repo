@@ -1,0 +1,21 @@
+{
+ "id": "local.hidedock",
+ "name": "Hide Dock",
+ "version": "1.0",
+ "author": "liquid-me (idea: Hide Dock by MinePlayer16)",
+ "description": "Hides the dock background on the Home Screen. Icons stay.",
+ "section": "Home Screen",
+ "prefs": [
+  {
+   "key": "hideBackground",
+   "title": "Hide Dock Background",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Based on the idea of Hide Dock by MinePlayer16. Switch the tweak off to show the dock again."
+  }
+ ],
+ "script": "// Hide Dock for jinsb.\n// Idea and the view path (SBDockView.backgroundView, SBFloatingDockView.mainPlatterView / shadowView) come from the\n// Hide Dock tweak by MinePlayer16 (https://github.com/MinePlayer16/MinePlayer16.github.io), written there for another\n// loader. This is a separate script for jinsb: it hides the dock background and puts it back when switched off.\n\nlet enabled = true;\n\nfunction call(obj, name) {\n  try {\n    if (!obj || !obj[name]) return null;\n    const v = obj[name]();\n    return v ? v : null;\n  } catch (e) { return null; }\n}\n\nfunction setHidden(view, hidden) {\n  if (!view) return false;\n  try { view.setHidden_(hidden); return true; } catch (e) { return false; }\n}\n\n// Every background piece of the dock that exists on this system.\nfunction dockBackgrounds() {\n  const out = [];\n  if (cls(\"SBDockView\")) {\n    for (const dock of views(\"SBDockView\")) {\n      const bg = call(dock, \"backgroundView\");\n      if (bg) out.push(bg);\n    }\n  }\n  if (cls(\"SBFloatingDockView\")) {\n    for (const dock of views(\"SBFloatingDockView\")) {\n      const platter = call(dock, \"mainPlatterView\");\n      if (platter) {\n        out.push(platter);\n        const shadow = call(platter, \"shadowView\");\n        if (shadow) out.push(shadow);\n      }\n    }\n  }\n  return out;\n}\n\nfunction refresh() {\n  const hide = enabled && pref(\"hideBackground\") !== false;\n  for (const v of dockBackgrounds()) setHidden(v, hide);\n}\n\nafter(1.0, () => {\n  for (const name of [\"SBDockView\", \"SBFloatingDockView\"]) {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      orig();\n      refresh();\n    });\n  }\n  refresh();\n});\n\nonPrefs(refresh);\nonSwitch(on => { enabled = on; refresh(); });\nevery(3, refresh);\n"
+}

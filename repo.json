@@ -11,6 +11,16 @@
    "section": "Lock Screen",
    "file": "packages/local.timemover.plus-1.4.json",
    "sha256": "88d8d8ac26395674dfde2bcb67536e3b9c65e0208710a38263c3b6981a853f46"
+  },
+  {
+   "id": "local.hidedock",
+   "name": "Hide Dock",
+   "version": "1.0",
+   "author": "liquid-me (idea: Hide Dock by MinePlayer16)",
+   "description": "Hides the dock background on the Home Screen. Icons stay.",
+   "section": "Home Screen",
+   "file": "packages/local.hidedock-1.0.json",
+   "sha256": "00c72808260b36857f7cea209ef2ee9a442a247b7caaddd5c9d949771a6e8536"
   }
  ]
 }
