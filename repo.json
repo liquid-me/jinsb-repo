@@ -5,12 +5,12 @@
   {
    "id": "local.timemover.plus",
    "name": "TimeMover Plus",
-   "version": "2.5",
+   "version": "2.6",
    "author": "Mr-P0tat00 (original TimeMover 1.0), local changes",
    "description": "TimeMover with Hide Date, a separate offset for the date line and left alignment of the date with the clock.",
    "section": "Lock Screen",
-   "file": "packages/local.timemover.plus-2.5.json",
-   "sha256": "595c12d4de84512f62d121ce88f9eb8fd53f454e2f554386792f693757ed2807"
+   "file": "packages/local.timemover.plus-2.6.json",
+   "sha256": "10bf984218933ca090ad409c6cebaa347c58cc07f64d11318e48af5f465e6e4a"
   },
   {
    "id": "local.hidedock",
@@ -35,22 +35,22 @@
   {
    "id": "local.colorbadge.de",
    "name": "ColorBadge DE",
-   "version": "1.4-de2",
+   "version": "1.4-de3",
    "author": "YV5B0 (Original), deutsche Fassung mit Rand: liquid-me",
    "description": "Jedes Benachrichtigungs-Abzeichen bekommt die Farbe seiner App, oder alle eine Farbe. Neu: ein Rand um das Abzeichen. Abwandlung von ColorBadge 1.4 von YV5B0, GPLv3.",
    "section": "Home Screen",
-   "file": "packages/local.colorbadge.de-1.4-de2.json",
-   "sha256": "421555d5e7b41c00b51f88a4e06fdc49d9646f6b839ad8c93d4e685a0ad2cf77"
+   "file": "packages/local.colorbadge.de-1.4-de3.json",
+   "sha256": "b09ac9845e76c0889d74b66ad30130a4a79b941cc02d5d8bcf81e7d7fda9bf2b"
   },
   {
    "id": "local.colorbadge.en",
    "name": "ColorBadge EN",
-   "version": "1.4-en2",
+   "version": "1.4-en3",
    "author": "YV5B0 (original), border and size options: liquid-me",
    "description": "Each notification badge takes the color of its app, or one color for all. New: a border around the badge and a badge size. Modified from ColorBadge 1.4 by YV5B0, GPLv3.",
    "section": "Home Screen",
-   "file": "packages/local.colorbadge.en-1.4-en2.json",
-   "sha256": "bebf9a0e8d446e6fafc64d690a537dc7412840e26696645f8722d2e4a42a845f"
+   "file": "packages/local.colorbadge.en-1.4-en3.json",
+   "sha256": "b99a2c855560821791406efcad27c75497670567f8c82e4b66dd6c11bb9c2603"
   },
   {
    "id": "local.tmprobe",
