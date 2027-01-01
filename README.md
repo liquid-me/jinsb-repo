@@ -11,3 +11,5 @@ Untested on device so far; use at your own risk.
 **NoCCBar 1.0** — hides the small Control Center bar under the status icons on the Lock Screen.
 
 **ColorBadge DE 1.4-de2** — German version of ColorBadge 1.4 by YV5B0 (Twitter/X: @YV5B0) with added border and size options. Modified work, licensed GPLv3 like the original; the script in the package is the source.
+
+**ColorBadge EN 1.4-en2** — the same tweak with English settings (same script as ColorBadge DE; install only one of the two). GPLv3.

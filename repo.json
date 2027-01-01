@@ -41,6 +41,16 @@
    "section": "Home Screen",
    "file": "packages/local.colorbadge.de-1.4-de2.json",
    "sha256": "421555d5e7b41c00b51f88a4e06fdc49d9646f6b839ad8c93d4e685a0ad2cf77"
+  },
+  {
+   "id": "local.colorbadge.en",
+   "name": "ColorBadge EN",
+   "version": "1.4-en2",
+   "author": "YV5B0 (original), border and size options: liquid-me",
+   "description": "Each notification badge takes the color of its app, or one color for all. New: a border around the badge and a badge size. Modified from ColorBadge 1.4 by YV5B0, GPLv3.",
+   "section": "Home Screen",
+   "file": "packages/local.colorbadge.en-1.4-en2.json",
+   "sha256": "bebf9a0e8d446e6fafc64d690a537dc7412840e26696645f8722d2e4a42a845f"
   }
  ]
 }
