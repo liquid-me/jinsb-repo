@@ -1,0 +1,69 @@
+{
+ "id": "local.timemover.plus",
+ "name": "TimeMover Plus",
+ "version": "1.5",
+ "author": "Mr-P0tat00 (original TimeMover 1.0), local changes",
+ "description": "TimeMover with Hide Date, a separate offset for the date line and left alignment of the date with the clock.",
+ "section": "Lock Screen",
+ "prefs": [
+  {
+   "key": "offsetXExact",
+   "title": "Horizontal Offset (X)",
+   "kind": "text",
+   "default": "-100"
+  },
+  {
+   "key": "offsetYExact",
+   "title": "Vertical Offset (Y)",
+   "kind": "text",
+   "default": "2"
+  },
+  {
+   "key": "scaleExact",
+   "title": "Clock Scale (%)",
+   "kind": "text",
+   "default": "55"
+  },
+  {
+   "key": "alphaExact",
+   "title": "Opacity (%)",
+   "kind": "text",
+   "default": "100"
+  },
+  {
+   "key": "moveComplications",
+   "title": "Move Date & Widgets Together",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "hideDate",
+   "title": "Hide Date",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "dateAlignLeft",
+   "title": "Align Date Left With Clock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dateOffsetXExact",
+   "title": "Date Horizontal Offset (X)",
+   "kind": "text",
+   "default": "0"
+  },
+  {
+   "key": "dateOffsetYExact",
+   "title": "Date Vertical Offset (Y)",
+   "kind": "text",
+   "default": "24"
+  },
+  {
+   "kind": "note",
+   "title": "Type the numbers (negative values and decimals are fine). An empty field uses the default: X -100, Y 2, scale 55, opacity 100, date X 0, date Y 24."
+  }
+ ],
+ "script": "const UIView = cls(\"UIView\");\nlet enabled = true;\n\n// Clock targets (unchanged from TimeMover 1.0 by Mr-P0tat00).\nconst CLOCK_TARGETS = [\"CSProminentDisplayView\", \"CSProminentTimeView\", \"SBFLockScreenDateView\"];\n// Candidates for the view that draws only the DATE line. Which one exists depends on the iOS version;\n// every class that exists is handled, the others are skipped.\nconst DATE_TARGETS = [\"CSProminentSubtitleDateView\", \"CSProminentSubtitleView\",\n                      \"SBFLockScreenDateSubtitleDateView\", \"SBFLockScreenDateSubtitleView\"];\n\nfunction num(key, fallback) {\n  const v = Number(pref(key));\n  return isNaN(v) ? fallback : v;\n}\n\n// Every number is typed into a text field (\"12\", \"-7.5\", \"12,5\"). An empty or unreadable field means the default.\nconst DEFAULTS = { offsetX: -100, offsetY: 2, scale: 55, alpha: 100, dateOffsetX: 0, dateOffsetY: 24 };\n\nfunction exact(key) {\n  const fallback = DEFAULTS[key];\n  let raw = null;\n  try { raw = pref(key + \"Exact\"); } catch (e) {}\n  if (raw === null || raw === undefined) return fallback;\n  const t = String(raw).trim().replace(\",\", \".\");\n  if (t === \"\") return fallback;\n  const v = Number(t);\n  return isFinite(v) ? v : fallback;\n}\n\nfunction getParams() {\n  return {\n    dx: exact(\"offsetX\"),\n    dy: exact(\"offsetY\"),\n    scale: Math.max(1, exact(\"scale\")) / 100.0,\n    alpha: Math.max(0, Math.min(100, exact(\"alpha\"))) / 100.0,\n    moveAll: pref(\"moveComplications\") === true,\n    hideDate: pref(\"hideDate\") === true,\n    dateDx: exact(\"dateOffsetX\"),\n    dateDy: exact(\"dateOffsetY\"),\n    alignLeft: pref(\"dateAlignLeft\") !== false\n  };\n}\n\nfunction setLayer(view, dx, dy, scale) {\n  const layer = view.layer();\n  if (!layer) return;\n  layer.setValue_forKeyPath_(dx, \"transform.translation.x\");\n  layer.setValue_forKeyPath_(dy, \"transform.translation.y\");\n  layer.setValue_forKeyPath_(scale, \"transform.scale\");\n}\n\nfunction resetView(view) {\n  if (!view) return;\n  try {\n    view.setAlpha_(1.0);\n    setLayer(view, 0, 0, 1.0);\n  } catch (e) {}\n}\n\nfunction applyClockTransform(view) {\n  if (!view) return;\n  if (!enabled) { resetView(view); return; }\n  try {\n    const p = getParams();\n    view.setAlpha_(p.alpha);\n    setLayer(view, p.dx, p.dy, p.scale);\n  } catch (e) {}\n}\n\n// The date line: its own offset (added to whatever its parent is moved by) and \"Hide Date\".\n// ---- Date line -------------------------------------------------------------------------------------------\n// The date is moved by shifting the bounds origin of its view (what is inside moves; the system does not undo it).\n// \"Align Date Left With Clock\" measures where the clock digits and the date text start on screen and keeps the\n// date's left edge on the clock's left edge (the date offset X is then added on top as a fine adjustment).\n\nfunction isLabel(v) {\n  try { const c = cls(\"UILabel\"); return !!c && v.isKindOfClass_(c); } catch (e) { return false; }\n}\n\nfunction visible(v) {\n  try { return !v.isHidden() && v.alpha() > 0.01; } catch (e) { return true; }\n}\n\n// Rectangle of `v`'s own content in window coordinates: the text rectangle for a label, else its bounds.\nfunction contentRectOnScreen(v) {\n  try {\n    let r = v.bounds();\n    if (!r) return null;\n    if (isLabel(v)) {\n      try { const t = v.textRectForBounds_limitedToNumberOfLines_(r, 0); if (t && t[2] > 0) r = t; } catch (e) {}\n    }\n    const w = v.convertRect_toView_(r, null);\n    if (!w || !isFinite(w[0]) || !isFinite(w[2]) || w[2] < 1) return null;\n    return w;\n  } catch (e) { return null; }\n}\n\n// Left edge (window x) of everything visible inside `view`; `fromChildren` tells whether it came from subviews.\nfunction inkLeft(view, depth) {\n  let subs = null;\n  try { subs = view.subviews(); } catch (e) {}\n  let best = null, fromChildren = false;\n  if (subs && subs.length > 0 && depth < 6) {\n    for (let i = 0; i < subs.length && i < 40; i++) {\n      const sub = subs[i];\n      if (!sub || !visible(sub)) continue;\n      const r = inkLeft(sub, depth + 1);\n      if (r && (best === null || r.x < best)) { best = r.x; fromChildren = true; }\n    }\n  }\n  if (best === null) {\n    const w = contentRectOnScreen(view);\n    if (w) best = w[0];\n  }\n  return best === null ? null : { x: best, fromChildren: fromChildren };\n}\n\nfunction clockLeftOnScreen() {\n  const names = [\"CSProminentTimeView\", \"SBFLockScreenDateView\"];\n  for (const name of names) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) {\n      try { if (!v.window()) continue; } catch (e) { continue; }\n      const r = inkLeft(v, 0);\n      if (r) return r.x;\n    }\n  }\n  return null;\n}\n\nfunction setDateOrigin(view, sx, sy) {\n  const layer = view.layer();\n  if (!layer) return;\n  layer.setValue_forKeyPath_(-sx, \"bounds.origin.x\");\n  layer.setValue_forKeyPath_(-sy, \"bounds.origin.y\");\n}\n\nfunction applyDateTransform(view) {\n  if (!view) return;\n  try {\n    if (!enabled) { view.setAlpha_(1.0); setDateOrigin(view, 0, 0); return; }\n    const p = getParams();\n    view.setAlpha_(p.hideDate ? 0.0 : 1.0);\n    let sx = p.dateDx;\n    if (p.alignLeft) {\n      let cur = 0;\n      try { const b = view.bounds(); if (b && isFinite(b[0])) cur = -b[0]; } catch (e) {}\n      const clock = clockLeftOnScreen();\n      const ink = inkLeft(view, 0);\n      // One unit of shift inside the date view is `k` points on screen (the group may be scaled).\n      let k = 1;\n      try { const u = view.convertRect_toView_([0, 0, 100, 1], null); if (u && u[2] > 1) k = u[2] / 100.0; } catch (e) {}\n      if (clock !== null && ink && ink.fromChildren && k > 0.05) {\n        const want = cur + (clock - ink.x) / k + p.dateDx;\n        if (isFinite(want)) sx = Math.abs(want - cur) < 0.5 ? cur : want;\n      } else {\n        log(\"TimeMover Plus: date alignment could not measure\", clock, ink ? ink.x : null, ink ? ink.fromChildren : null);\n      }\n    }\n    setDateOrigin(view, sx, p.dateDy);\n  } catch (e) {}\n}\n\nfunction refreshDates() {\n  for (const name of DATE_TARGETS) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) applyDateTransform(v);\n  }\n}\n\nfunction targetClassName() {\n  const moveAll = pref(\"moveComplications\") === true;\n  if (moveAll) {\n    if (cls(\"CSProminentDisplayView\")) return \"CSProminentDisplayView\";\n    if (cls(\"SBFLockScreenDateView\")) return \"SBFLockScreenDateView\";\n  } else {\n    if (cls(\"CSProminentTimeView\")) return \"CSProminentTimeView\";\n    if (cls(\"SBFLockScreenDateView\")) return \"SBFLockScreenDateView\";\n  }\n  return null;\n}\n\nfunction refreshAll() {\n  const activeName = targetClassName();\n  for (const name of CLOCK_TARGETS) {\n    if (!cls(name)) continue;\n    for (const v of views(name)) {\n      if (enabled && name === activeName) applyClockTransform(v); else resetView(v);\n    }\n  }\n  refreshDates();\n}\n\nafter(1.0, () => {\n  for (const name of CLOCK_TARGETS) {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      orig();\n      if (enabled && name === targetClassName()) applyClockTransform(self);\n      // The parent may place the date again in its own layout: put the date shift back afterwards.\n      if (enabled) refreshDates();\n    });\n  }\n  for (const name of DATE_TARGETS) {\n    if (!cls(name)) continue;\n    hook(name, \"layoutSubviews\", (self, orig) => {\n      orig();\n      if (enabled) applyDateTransform(self);\n    });\n  }\n  refreshAll();\n});\n\nonPrefs(refreshAll);\nonSwitch(on => { enabled = on; refreshAll(); });\nevery(3, refreshAll);\n"
+}
