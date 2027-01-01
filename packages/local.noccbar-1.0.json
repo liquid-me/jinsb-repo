@@ -1,0 +1,21 @@
+{
+ "id": "local.noccbar",
+ "name": "NoCCBar",
+ "version": "1.0",
+ "author": "liquid-me",
+ "description": "Hides the small Control Center bar under the status icons on the Lock Screen.",
+ "section": "Lock Screen",
+ "prefs": [
+  {
+   "key": "hideBar",
+   "title": "Hide Control Center Bar",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Only the bar is hidden. Swiping down from the top right still opens Control Center."
+  }
+ ],
+ "script": "// NoCCBar for jinsb - hides the small Control Center bar under the status icons on the Lock Screen.\n// The bar is the \"control center grabber\" of the Lock Screen's CSTeachableMomentsContainerView; newer status bars\n// also have one of their own (STUIStatusBarControlCenterGrabberView). Both are hidden, nothing else is touched:\n// the swipe that opens Control Center keeps working.\n\nlet enabled = true;\nlet hiddenByUs = [];\n\nfunction want() {\n  return enabled && pref(\"hideBar\") !== false;\n}\n\nfunction call(obj, name) {\n  try {\n    if (!obj || !obj[name]) return null;\n    const v = obj[name]();\n    return v ? v : null;\n  } catch (e) { return null; }\n}\n\nfunction hide(view) {\n  if (!view) return;\n  try {\n    if (view.isHidden()) return;\n    whenGone(view, \"setHidden:\", 0);\n    view.setHidden_(true);\n    hiddenByUs.push(view);\n  } catch (e) {}\n}\n\nfunction bars() {\n  const out = [];\n  if (cls(\"CSTeachableMomentsContainerView\")) {\n    for (const host of views(\"CSTeachableMomentsContainerView\")) {\n      const box = call(host, \"controlCenterGrabberContainerView\");\n      const bar = call(host, \"controlCenterGrabberView\");\n      if (box) out.push(box);\n      if (bar) out.push(bar);\n    }\n  }\n  if (cls(\"STUIStatusBarControlCenterGrabberView\")) {\n    for (const v of views(\"STUIStatusBarControlCenterGrabberView\")) out.push(v);\n  }\n  return out;\n}\n\nfunction restore() {\n  for (const v of hiddenByUs) { try { v.setHidden_(false); } catch (e) {} }\n  hiddenByUs = [];\n}\n\nfunction refresh() {\n  if (!want()) { restore(); return; }\n  for (const v of bars()) hide(v);\n}\n\nafter(1.0, () => {\n  // SpringBoard shows the bar again in these places: hide it again right after each of them. (Each method exists on\n  // the view or on its controller; the pair that does not exist is skipped by hook().)\n  const spots = [[\"CSTeachableMomentsContainerView\", \"layoutSubviews\"],\n                 [\"CSTeachableMomentsContainerView\", \"_layoutControlCenterGrabberAndGlyph\"],\n                 [\"CSTeachableMomentsContainerView\", \"_updateControlCenterGrabber\"],\n                 [\"CSTeachableMomentsContainerViewController\", \"_layoutControlCenterGrabberAndGlyph\"],\n                 [\"CSTeachableMomentsContainerViewController\", \"_updateControlCenterGrabber\"],\n                 [\"STUIStatusBarControlCenterGrabberView\", \"layoutSubviews\"]];\n  for (const spot of spots) {\n    if (!cls(spot[0])) continue;\n    try {\n      hook(spot[0], spot[1], (self, orig) => {\n        orig();\n        if (want()) refresh();\n      });\n    } catch (e) {}\n  }\n  refresh();\n});\n\nonPrefs(refresh);\nonSwitch(on => { enabled = on; refresh(); });\nevery(3, refresh);\n"
+}
