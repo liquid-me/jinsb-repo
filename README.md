@@ -2,7 +2,7 @@
 
 Source for jinsb: add `https://liquid-me.github.io/jinsb-repo/`
 
-**TimeMover Plus 2.7** — based on TimeMover 1.0 by Mr-P0tat00 (https://github.com/Mr-P0tat00/jinsb-mr-potato). Adds "Hide Date", a separate horizontal/vertical offset for the date line, "Align Date Left With Clock", and weather and calendar lines under the clock.
+**TimeMover Plus 2.8** — based on TimeMover 1.0 by Mr-P0tat00 (https://github.com/Mr-P0tat00/jinsb-mr-potato). Adds "Hide Date", a separate horizontal/vertical offset for the date line, "Align Date Left With Clock", and weather and calendar lines under the clock. 2.8: nothing stays stuck after the tweak was switched off and on (weather and the info lines came late or not at all until the next respring), and the hooks on the clock are also set when the tweak starts switched off.
 
 **Hide Dock 1.3** — removes the dock background, icons stay. Separate script for jinsb; dock location from Hide Dock by MinePlayer16 (https://github.com/MinePlayer16/MinePlayer16.github.io), glass method from ClearDock by 34306 (https://github.com/34306/jinsb).
 
