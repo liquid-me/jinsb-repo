@@ -81,6 +81,16 @@
    "section": "Home Screen",
    "file": "packages/local.fivecolumns-1.1.json",
    "sha256": "ba3ac3a70c905747bb7a8eceecec9ddeb0e480f6a7e4114b52cb78957b3215ea"
+  },
+  {
+   "id": "local.statusnotifier",
+   "name": "StatusNotifier",
+   "version": "1.0",
+   "author": "liquid-me",
+   "description": "Small icons of the apps that have notifications or a badge, in the status bar, also inside apps. Own code for iOS 27, after the idea of OpenNotifier (n00neimp0rtant, tateu). / Kleine Icons der Apps mit Mitteilungen oder Badge in der Statusleiste, auch in Apps. Eigener Code für iOS 27 nach der Idee von OpenNotifier (n00neimp0rtant, tateu).",
+   "section": "Status Bar",
+   "file": "packages/local.statusnotifier-1.0.json",
+   "sha256": "e034d09e13144fe9f98379e6d22ed1cdffec997b8cb3c8e10234f6353c9780ea"
   }
  ]
 }

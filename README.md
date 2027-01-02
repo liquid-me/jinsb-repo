@@ -15,3 +15,5 @@ Source for jinsb: add `https://liquid-me.github.io/jinsb-repo/`
 **FiveIconDock 1.1** — five icons in the Dock, and a slider for the size of the Dock's icons. No timer, no hook.
 
 **FiveColumns 1.1** — five icons side by side on the Home Screen pages. Settings: rows (4 to 8), icon size, hidden labels, hidden widget names, spacing, and widgets fitted to the grid.
+
+**StatusNotifier 1.0** — small icons of the apps that have notifications or a badge, in the status bar, also inside apps. Own code for iOS 27, after the idea of OpenNotifier (n00neimp0rtant, tateu). Settings: source, inside apps, position, size, spacing, maximum, offset, opacity, and two app lists.
